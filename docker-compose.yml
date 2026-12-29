@@ -17,7 +17,7 @@ services:
     command:
       - /bin/sh
       - -c
-      - 'while :; do sleep 21600 & wait $${!}; nginx -s reload; done & exec nginx -g "daemon off;"'
+      - 'while :; do sleep 21600; nginx -s reload; done & exec nginx -g "daemon off;"'
     networks:
       - default
       - compras_net
@@ -40,7 +40,7 @@ services:
     entrypoint:
       - /bin/sh
       - -c
-      - 'trap exit TERM; sleep 120 & wait $${!}; while :; do certbot renew --cert-name wp.processcloud.app --webroot -w /var/www/html; certbot renew --cert-name learn.processcloud.app --webroot -w /var/www/html; sleep 43200 & wait $${!}; done;'
+      - 'trap exit TERM; sleep 120 & wait; while :; do certbot renew --cert-name wp.processcloud.app --webroot -w /var/www/html; certbot renew --cert-name learn.processcloud.app --webroot -w /var/www/html; sleep 43200 & wait; done'
     restart: always
 
   portal:

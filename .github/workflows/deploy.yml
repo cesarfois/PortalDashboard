@@ -45,6 +45,8 @@ jobs:
             
             # Wait for nginx to accept ACME HTTP-01 challenges
             sleep 3
+            docker compose ps
+            docker compose exec -T nginx nginx -t
             
             # Renew SSL certificates for active domains
             RENEW_STATUS=0
