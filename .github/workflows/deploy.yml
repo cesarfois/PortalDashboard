@@ -37,8 +37,22 @@ jobs:
             docker network create facturacaodeservicos_default || true
             docker network create workflowkpianalytics_default || true
             docker network create processodeimportacao_default || true
+            docker network create guiaderemessa-network || true
             
             # Rebuild and restart the containers
             docker compose down --remove-orphans
             docker compose up -d --build
+            
+            # Wait for nginx to accept ACME HTTP-01 challenges
+            sleep 3
+            
+            # Renew SSL certificates for active domains
+            RENEW_STATUS=0
+            docker compose run --rm --entrypoint certbot certbot renew --cert-name wp.processcloud.app --webroot -w /var/www/html || RENEW_STATUS=1
+            docker compose run --rm --entrypoint certbot certbot renew --cert-name learn.processcloud.app --webroot -w /var/www/html || RENEW_STATUS=1
+            
+            # Reload nginx to immediately pick up renewed certificates
+            docker compose exec -T nginx nginx -s reload
+            
+            exit $RENEW_STATUS
 

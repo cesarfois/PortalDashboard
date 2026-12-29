@@ -14,6 +14,10 @@ services:
       - certbot-etc:/etc/letsencrypt
       - certbot-var:/var/lib/letsencrypt
       - webroot:/var/www/html
+    command:
+      - /bin/sh
+      - -c
+      - 'while :; do sleep 21600 & wait $${!}; nginx -s reload; done & exec nginx -g "daemon off;"'
     networks:
       - default
       - compras_net
@@ -22,6 +26,21 @@ services:
       - kpi_analytics_net
       - importacao_net
       - guiaderemessa_net
+    restart: always
+
+  certbot:
+    image: certbot/certbot
+    container_name: portal_certbot
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-var:/var/lib/letsencrypt
+      - webroot:/var/www/html
+    depends_on:
+      - nginx
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'trap exit TERM; sleep 120 & wait $${!}; while :; do certbot renew --cert-name wp.processcloud.app --webroot -w /var/www/html; certbot renew --cert-name learn.processcloud.app --webroot -w /var/www/html; sleep 43200 & wait $${!}; done;'
     restart: always
 
   portal:
